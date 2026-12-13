@@ -1,0 +1,18 @@
+from sqlalchemy.orm import Session
+from models.user import User
+
+def get_by_username(db: Session, username: str) -> User|None:
+    return db.query(User).filter(User.username == username).first()
+
+def get_by_email(db: Session, email: str) -> User|None:
+    return db.query(User).filter(User.email == email).first()
+
+def get_by_id(db: Session, user_id: int) -> User|None:
+    return db.query(User).filter(User.id == user_id).first()
+
+def create(db: Session ,*, username:str, email:str, full_name: str, hashed_password: str) -> User:
+    new_user = User(username = username, email = email, full_name = full_name, hashed_password = hashed_password)
+    db.add(new_user)
+    db.commit()
+    db.refresh(new_user)
+    return new_user
